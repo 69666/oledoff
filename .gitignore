@@ -3,6 +3,11 @@ dist/
 upstream/
 docs/
 OWNER_TODO.md
+CLAUDE.md
+PROJECT_MAP.md
+TASKS.md
+wiki/
+graphify-out/
 *.ini
 *.bak.exe
 shots*
