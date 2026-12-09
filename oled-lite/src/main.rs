@@ -17,7 +17,7 @@ use std::mem::{size_of, zeroed};
 use std::path::PathBuf;
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, Ordering};
-use windows_sys::core::BOOL;
+use windows_sys::core::{BOOL, PCWSTR};
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Globalization::GetUserDefaultUILanguage;
 use windows_sys::Win32::Graphics::Dwm::DwmGetWindowAttribute;
@@ -34,6 +34,7 @@ use windows_sys::Win32::UI::HiDpi::{
     SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
 };
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
+use windows_sys::Win32::UI::Controls::{LoadIconMetric, LIM_LARGE, LIM_SMALL};
 use windows_sys::Win32::UI::Input::*;
 use windows_sys::Win32::UI::Shell::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -97,6 +98,7 @@ struct Fade {
 struct State {
     hwnd: HWND,
     icon: HICON,
+    icon_big: HICON,
     cfg: Settings,
     stage: Stage,
     forced: bool,
@@ -210,6 +212,7 @@ impl State {
         State {
             hwnd: null_mut(),
             icon: null_mut(),
+            icon_big: null_mut(),
             cfg: load_settings(),
             stage: Stage::None,
             forced: false,
@@ -1247,37 +1250,12 @@ fn on_power(hwnd: HWND, ev: PowerEvent, seq: u32) {
 
 // ---------- трей, меню, автозапуск ----------
 
-fn make_icon() -> HICON {
-    const N: i32 = 32;
-    let mut px = vec![0u32; (N * N) as usize];
-    for y in 0..N {
-        for x in 0..N {
-            let (dx, dy) = (x as f32 + 0.5 - 16.0, y as f32 + 0.5 - 16.0);
-            let d = (dx * dx + dy * dy).sqrt();
-            px[(y * N + x) as usize] = if d < 11.0 {
-                0xFF10_1010
-            } else if d <= 15.0 {
-                0xFFE8_E8E8
-            } else {
-                0
-            };
-        }
-    }
-    let mask = [0u8; (N * N / 8) as usize];
+// иконка из ресурса 1 (вшита build.rs из oledoff.ico); при ошибке остаётся null
+fn load_icon(size: i32) -> HICON {
     unsafe {
-        let color = CreateBitmap(N, N, 1, 32, px.as_ptr() as *const _);
-        let m = CreateBitmap(N, N, 1, 1, mask.as_ptr() as *const _);
-        let ii = ICONINFO {
-            fIcon: 1,
-            xHotspot: 0,
-            yHotspot: 0,
-            hbmMask: m,
-            hbmColor: color,
-        };
-        let icon = CreateIconIndirect(&ii);
-        DeleteObject(color);
-        DeleteObject(m);
-        icon
+        let mut h: HICON = null_mut();
+        LoadIconMetric(GetModuleHandleW(null()), 1 as PCWSTR, size, &mut h);
+        h
     }
 }
 
@@ -1762,7 +1740,8 @@ fn main() {
         with(|st| {
             st.hwnd = hwnd;
             layout(st);
-            st.icon = make_icon();
+            st.icon = load_icon(LIM_SMALL);
+            st.icon_big = load_icon(LIM_LARGE);
             if !shots {
                 tray_sync(st);
                 register_hotkey(st);
@@ -1807,6 +1786,9 @@ fn main() {
             }
             if !st.icon.is_null() {
                 DestroyIcon(st.icon);
+            }
+            if !st.icon_big.is_null() {
+                DestroyIcon(st.icon_big);
             }
         });
         audio::release_all();

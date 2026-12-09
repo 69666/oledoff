@@ -1359,9 +1359,9 @@ pub fn open() {
         }
         let dark: i32 = 1;
         DwmSetWindowAttribute(hwnd, 20, &dark as *const i32 as *const _, 4);
-        let icon = with(|st| st.icon);
+        let (icon, icon_big) = with(|st| (st.icon, st.icon_big));
         SendMessageW(hwnd, WM_SETICON, ICON_SMALL as usize, icon as isize);
-        SendMessageW(hwnd, WM_SETICON, ICON_BIG as usize, icon as isize);
+        SendMessageW(hwnd, WM_SETICON, ICON_BIG as usize, icon_big as isize);
         let led = reddot::led_exe();
         let secs = sections(led.is_some());
         let so = SECTION_OVERRIDE.load(Ordering::Relaxed) as u8;
