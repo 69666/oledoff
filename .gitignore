@@ -1,0 +1,9 @@
+oled-lite/target/
+dist/
+upstream/
+docs/
+OWNER_TODO.md
+*.ini
+*.bak.exe
+shots*
+*.log
