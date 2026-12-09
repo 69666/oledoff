@@ -18,7 +18,7 @@ OledOff protects your OLED screen from burn-in. When you stop using the computer
 - Dims the taskbar, and can hide desktop icons.
 - Autostart through a Task Scheduler task, no administrator rights needed.
 - Interface in English, Russian and Chinese.
-- ThinkPad only: a "Red dot" section, if a `reddot` folder with `LedDot.exe` and the WinRing0 driver files from [ThinkPad Red Dot Off](https://github.com/69666/thinkpad-reddot/releases/latest) sits next to the exe.
+- ThinkPad only: a "Red dot" section, if you unzip [ThinkPad Red Dot Off](https://github.com/69666/thinkpad-reddot/releases/latest) into a folder named `reddot` next to the exe.
 
 ## Light on the system
 

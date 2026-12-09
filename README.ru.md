@@ -18,7 +18,7 @@ OledOff бережёт OLED-экран от выгорания. Когда вы 
 - Затемняет панель задач, умеет прятать значки рабочего стола.
 - Автозапуск задачей Планировщика, права администратора не нужны.
 - Интерфейс на русском, английском и китайском.
-- Только для ThinkPad: раздел «Красная точка», если рядом с exe лежит папка `reddot` с `LedDot.exe` и файлами драйвера WinRing0 из [ThinkPad Red Dot Off](https://github.com/69666/thinkpad-reddot/releases/latest).
+- Только для ThinkPad: раздел «Красная точка», если распаковать архив [ThinkPad Red Dot Off](https://github.com/69666/thinkpad-reddot/releases/latest) в папку `reddot` рядом с exe.
 
 ## Лёгкость
 
